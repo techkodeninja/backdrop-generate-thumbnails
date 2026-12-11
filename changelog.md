@@ -8,7 +8,7 @@ Added
 * Tools → Generate Thumbnails admin page, regenerating in AJAX batches with progress, only-missing and delete-orphans options.
 * "Regenerate Thumbnails" media-library row action (single image) and bulk action (selected images, only-missing).
 * `wp backdrop thumbnails regenerate` WP-CLI command with `--ids`, `--only-missing`, `--delete-orphans` and `--size` options.
-* `Backdrop\GenerateThumbnails\Provider`, which binds the shared regenerator as `backdrop-generate-thumbnails` and registers the admin UI and CLI command.
+* Standalone plugin registration of the admin UI and CLI command — no framework or service provider required.
 * `Backdrop\GenerateThumbnails\regenerate_thumbnail()` helper.
 * Dependency free tests (`php tests/run.php`) and a GitHub Action that lints and runs them on PHP 7.4 to 8.3.
 

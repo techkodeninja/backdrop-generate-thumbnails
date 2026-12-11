@@ -6,8 +6,6 @@
  * all images, a single image, or selected images, skipping sizes that
  * are already correct when asked.
  *
- * Built on Backdrop 2.0.
- *
  * @package   Backdrop Generate Thumbnails
  * @author    Benjamin Lu <benlumia007@gmail.com>
  * @copyright 2026 Benjamin Lu
@@ -33,31 +31,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Load the Composer autoloader, which also loads the framework and the
-// helper functions in `src/functions-helpers.php`.
-if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
-	require_once __DIR__ . '/vendor/autoload.php';
-}
+// Standalone plugin: no framework, no service provider, and no
+// dependence on a theme application. A small internal autoloader
+// means the plugin also works from an uploaded ZIP with no
+// Composer vendor directory.
+spl_autoload_register( function( $class ) {
+	$prefix = __NAMESPACE__ . '\\';
+	if ( 0 === strpos( $class, $prefix ) ) {
+		$file = __DIR__ . '/src/' . str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) ) . '.php';
+		if ( is_file( $file ) ) {
+			require_once $file;
+		}
+	}
+} );
 
-// Register the service provider with the Backdrop application, after the
-// theme has had its chance to boot one. Booting our own application on
-// `plugins_loaded` would hijack the theme's: the theme would reuse an
-// application missing its own providers (verified live against Nocturne,
-// framework 1.x — the front end fatals on a missing view engine). If a
-// theme has already booted Backdrop, reuse that application — `provider()`
-// boots a provider added after boot right away. Otherwise create and
-// boot one.
-add_action( 'after_setup_theme', function() {
+require_once __DIR__ . '/src/functions-helpers.php';
 
-	if ( \Backdrop\booted() ) {
-		\Backdrop\app()->provider( Provider::class );
-		return;
+add_action( 'plugins_loaded', function() {
+	$regenerator = regenerator();
+
+	if ( is_admin() ) {
+		( new Admin( $regenerator ) )->register();
 	}
 
-	$app = new \Backdrop\Core\Application();
-	$app->provider( Provider::class );
-
-	do_action( 'backdrop-generate-thumbnails/bootstrap', $app );
-
-	$app->boot();
+	if ( defined( 'WP_CLI' ) && WP_CLI && class_exists( 'WP_CLI' ) ) {
+		\WP_CLI::add_command( 'backdrop thumbnails', new Cli( $regenerator ) );
+	}
 } );

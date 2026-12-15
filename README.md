@@ -1,6 +1,8 @@
 # Backdrop Generate Thumbnails
 
-Regenerates image thumbnail sizes for ClassicPress and WordPress, with the checks a large library needs: skip images whose sizes are already correct, clean up orphaned sizes from old themes, and run it from WP-CLI.
+Regenerates image thumbnail sizes for ClassicPress and WordPress, built on [Backdrop](https://github.com/backdrop-dev/framework) 2.0.
+
+With the checks a large library needs: skip images whose sizes are already correct, clean up orphaned sizes from old themes, and run it from WP-CLI.
 
 ## Features
 
@@ -17,7 +19,17 @@ Regenerates image thumbnail sizes for ClassicPress and WordPress, with the check
 
 ## Install
 
-As a standalone plugin: upload the plugin ZIP in **Plugins → Add New → Upload Plugin** (or copy this folder into `wp-content/plugins/`), then activate it. No Composer install, framework, or theme support is required.
+As a plugin, with Composer dependencies installed:
+
+```bash
+composer require techkodeninja/backdrop-generate-thumbnails
+```
+
+Then activate it, or register the provider with a Backdrop application that is already booted:
+
+```php
+$app->provider( \Backdrop\GenerateThumbnails\Provider::class );
+```
 
 ## Helpers
 
@@ -36,6 +48,7 @@ $result = regenerate_thumbnail( $attachment_id, [
 
 - PHP 7.4 or later
 - ClassicPress 2.0 / WordPress 5.0 or later
+- `backdrop-dev/framework` ^2.0
 
 ## License
 
